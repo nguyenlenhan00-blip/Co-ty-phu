@@ -1,0 +1,26 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cờ Tỷ Phú</title>
+<style>body{margin:0;font:16px sans-serif;background:#0f3d2e;color:#fff;text-align:center;padding:8px}
+.b{display:block;margin:8px auto;padding:12px 16px;border:0;border-radius:10px;background:#f5b700;font:700 17px sans-serif;width:min(90vw,440px)}.b:disabled{background:#888}
+input{padding:10px;border-radius:8px;border:0;width:min(50vw,220px)}
+#g{position:fixed;inset:0;width:100%;height:100%;border:0;background:#0f3d2e;display:none}</style>
+<h2 style="margin:6px">🎲 Cờ Tỷ Phú Việt Nam</h2>
+<div id="st">⏳ Đang khởi động máy chủ trong app…</div>
+<button class="b" id="host" disabled onclick="go('http://127.0.0.1:3000')">🏠 Tạo phòng (mình làm chủ phòng)</button>
+<button class="b" onclick="scan()">🔎 Tìm phòng của bạn bè (cùng điểm phát sóng)</button>
+<div id="found"></div>
+<div>hoặc nhập IP máy chủ: <input id="ip" placeholder="192.168.43.1"> <button onclick="go('http://'+$('ip').value.trim()+':3000')">Vào</button></div>
+<iframe id="g" allow="fullscreen; screen-wake-lock"></iframe>
+<script>
+const $=id=>document.getElementById(id);let ls;try{ls=localStorage;ls.getItem('x')}catch(_){ls={}}
+const ok=async(u,t)=>{try{const r=await fetch(u+'/ver',{signal:AbortSignal.timeout(t||1200)});return !!(await r.json()).ver}catch(_){return false}};
+(async()=>{for(let i=0;i<75;i++){if(await ok('http://127.0.0.1:3000',1000)){$('st').textContent='🟢 Máy chủ trong app đã sẵn sàng';$('host').disabled=false;return}await new Promise(r=>setTimeout(r,800))}$('st').textContent='🔴 Máy chủ trong app chưa chạy được. Hãy đóng app rồi mở lại.'})();
+if(ls.last)$('found').innerHTML=`<button class="b" onclick="go('${ls.last}')">↩ Vào lại ${ls.last.slice(7,-5)}</button>`;
+function go(b){const f=$('g');f.src=b+'/#'+encodeURIComponent(JSON.stringify({pn:ls.pn,pa:ls.pa,snd:ls.snd,cid:ls.cid}));f.style.display='block';ls.last=b}
+async function scan(){const f=$('found');f.textContent='🔎 Đang tìm… (vài giây)';const c=['192.168.43.1','192.168.49.1','172.20.10.1','192.168.137.1','10.0.0.1'];for(let i=0;i<256;i++)c.push('192.168.'+i+'.1');
+ const u=[...new Set(c)].map(x=>'http://'+x+':3000'),hit=[];
+ for(let i=0;i<u.length;i+=40){(await Promise.all(u.slice(i,i+40).map(async x=>[x,await ok(x,900)]))).forEach(z=>z[1]&&hit.push(z[0]))}
+ f.innerHTML=hit.length?hit.map(h=>`<button class="b" onclick="go('${h}')">▶ Vào phòng ở ${h.slice(7,-5)}</button>`).join(''):'❌ Không thấy phòng nào. Hãy nối điểm phát sóng của chủ phòng, và chủ phòng phải bấm Tạo phòng trước.'}
+addEventListener('message',e=>{const d=e.data;if(!d)return;if(d.t=='close'){$('g').style.display='none';$('g').src='about:blank'}
+ if(d.t=='prof'){for(const k of['pn','pa','snd'])d[k]!=null?ls[k]=d[k]:delete ls[k];if(d.cid)ls.cid=d.cid}});
+</script></html>
