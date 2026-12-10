@@ -1,0 +1,7 @@
+{
+  "appId": "vn.coty.phu",
+  "appName": "Cờ Tỷ Phú",
+  "webDir": "www",
+  "server": { "androidScheme": "http", "cleartext": true },
+  "plugins": { "CapacitorNodeJS": { "nodeDir": "nodejs" } }
+}
